@@ -137,6 +137,9 @@ El panel recibe los cambios de estado, los logs y los builds en tiempo real con 
 - Una NetworkPolicy impide que las apps de otros proyectos llamen a sus servicios internos o a sus bases de datos.
 - Cada proyecto tiene una cuota y cada contenedor un límite, así nadie acapara el cluster.
 - El dominio de cada app lo genera la plataforma. Nadie puede elegir uno arbitrario, como el de otra organización.
+- Una app solo puede usar imágenes del registry interno de su propio proyecto.
+- Cada proyecto tiene además un máximo de apps (50), bases de datos (10) y otros objetos, y en toda la plataforma corren como mucho 4 builds a la vez.
+- Las apps no reciben el token de Kubernetes de su cuenta de servicio.
 
 **Personas y sesiones**
 
@@ -145,6 +148,8 @@ El panel recibe los cambios de estado, los logs y los builds en tiempo real con 
 - El login tarda lo mismo exista o no el correo, para que no se pueda averiguar qué cuentas existen.
 - Hay un límite de intentos en el login, el registro y la configuración inicial.
 - Los permisos se verifican en la API, nunca solo en el panel. A quien no es miembro de una organización, la plataforma ni siquiera le confirma que existe.
+- Las acciones enviadas desde otra página se rechazan (protección contra CSRF), y el panel no se puede mostrar dentro de otra página (protección contra clickjacking).
+- Con OIDC, solo se aceptan correos que el proveedor marca como verificados, y cada cuenta queda unida a una identidad del proveedor: otra persona con el mismo correo en otro proveedor no puede entrar a ella.
 
 **Secretos**
 
@@ -157,6 +162,12 @@ El panel recibe los cambios de estado, los logs y los builds en tiempo real con 
 - Los repositorios Git solo pueden venir de servidores permitidos. Así nadie usa la plataforma para sondear servicios internos del cluster.
 - Los webhooks de GitHub se verifican con una firma.
 - El inicio de sesión con OIDC verifica por completo el token del proveedor.
+- El token de GitHub de cada build sirve solo para su repositorio y solo para leer.
+
+**Dentro del cluster**
+
+- El registry solo acepta conexiones de los builds, el Postgres de la plataforma solo de la API, y la API solo del controlador de Ingress. Desde los proyectos no se alcanza ninguno.
+- Una organización no puede tener un nombre reservado (`kube`, `paas`, `traefik`…), y la API solo borra namespaces creados por la plataforma.
 
 ### Permisos de la plataforma en el cluster
 
@@ -171,7 +182,8 @@ Los contenedores de la plataforma corren sin root, con el sistema de archivos de
 
 ### Pendiente antes de un uso en producción abierto
 
-- El registry interno no pide autenticación: cualquier pod del cluster podría descargar las imágenes de otro proyecto. Lo recomendado es un registry externo con usuarios por proyecto (por ejemplo Harbor).
+- El registry interno no pide autenticación. Desde los proyectos ya no se alcanza, pero un build (un `RUN` en un Dockerfile) sí podría publicar o sobrescribir imágenes de otros proyectos. Falta que las apps usen la imagen por su huella (`@sha256:…`) y un registry con usuarios por proyecto (por ejemplo Harbor).
+- Con una GitHub App instalada en varias cuentas, cualquier usuario puede construir los repos privados de esas cuentas. Falta que el administrador asocie cada cuenta de GitHub a una organización de paas.
 - Los builds de todos los proyectos comparten un mismo espacio. Para aislarlos más, conviene usar nodos dedicados a builds.
 - El límite de intentos de login vive en la memoria de cada réplica de la API: con varias réplicas, el límite efectivo se multiplica.
 - Conviene servir el panel en un dominio distinto al de las apps, con HTTPS.

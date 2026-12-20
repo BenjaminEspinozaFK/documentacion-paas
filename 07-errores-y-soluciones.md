@@ -165,9 +165,10 @@ Las variables se aplican al **guardar**: la plataforma reemplaza las réplicas c
 | Demasiados intentos. Espera unos minutos y vuelve a intentar. | Se superó el límite de intentos de login | Espera; el aviso desaparece solo |
 | No tienes permisos para esta acción. | Tu rol no alcanza (por ejemplo, un lector intentando crear una app) | Pide a un administrador de la organización que cambie tu rol |
 | Este proyecto venció: se puede ver y eliminar, pero no modificar. | El proyecto o su organización pasaron su fecha de término | Pide a un administrador que extienda la fecha |
+| El proyecto llegó al tope de su cuota… | El proyecto llegó a su máximo de apps, bases u otros objetos | Elimina lo que no uses o pide más cuota al administrador de la plataforma |
 | Ya existe: … | El nombre está ocupado. En un proyecto, apps y bases de datos no pueden llamarse igual. Tampoco se permite un nombre que generaría la misma URL que una app de otro proyecto | Elige otro nombre |
 | No encontrado. | El recurso no existe, fue eliminado o no tienes acceso a esa organización | Revisa el enlace o tus permisos |
-| *campo*: *detalle* | Un dato no es válido, por ejemplo un nombre con mayúsculas | Corrige el campo indicado |
+| *campo*: *detalle* | Un dato no es válido, por ejemplo un nombre con mayúsculas, un nombre de organización reservado (`kube`, `paas`…) o una imagen interna de otro proyecto | Corrige el campo indicado |
 
 ## 4. Problemas de la instalación
 
@@ -197,6 +198,10 @@ Las réplicas creadas **antes** de que existieran las cuotas no tienen límites,
 ### "Demasiados intentos" durante pruebas
 
 El límite de intentos se guarda en la memoria de la API. Si haces muchas pruebas de login seguidas y te bloqueas, espera 10 minutos o reinicia la API.
+
+### No puedo entrar con OIDC: "the provider did not verify the email"
+
+La plataforma solo acepta correos que el proveedor marca como verificados. Si no fuera así, cualquiera podría escribir el correo de otra persona en el proveedor y entrar a su cuenta. Revisa que el proveedor verifique los correos y envíe el dato `email_verified`.
 
 ### "refusing to connect to remote cluster"
 
