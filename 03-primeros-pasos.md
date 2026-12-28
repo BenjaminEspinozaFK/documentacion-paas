@@ -20,7 +20,9 @@ Arriba a la derecha hay dos selectores que también están disponibles dentro de
 Por seguridad, la plataforma limita los intentos:
 
 - 10 contraseñas incorrectas para el mismo correo en 15 minutos.
-- 20 intentos desde la misma dirección IP en 10 minutos.
+- 50 contraseñas incorrectas desde la misma dirección IP en 10 minutos.
+
+Los ingresos correctos no cuentan: aunque toda una sala de clases entre a la vez desde la misma red, nadie queda bloqueado por escribir bien su contraseña.
 
 Al pasar el límite aparece el mensaje "Demasiados intentos. Espera unos minutos y vuelve a intentar." Basta con esperar.
 
