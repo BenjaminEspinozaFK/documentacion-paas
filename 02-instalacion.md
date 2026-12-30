@@ -103,21 +103,16 @@ Deja en el cluster solo el registry y los builds, y apaga la API y el operator d
 
 ### Instalar
 
-Primero se construye y publica la imagen de la plataforma (el `Dockerfile` está en la raíz del proyecto):
+La imagen de la plataforma y el chart se publican en GitHub con cada versión, así que no hay que construir nada:
 
 ```bash
-docker build -t ghcr.io/mi-org/paas:0.1.0 .
-docker push ghcr.io/mi-org/paas:0.1.0
-```
-
-Luego se instala el chart:
-
-```bash
-helm install paas deploy/helm/paas -n paas-system --create-namespace \
-  --set image.repository=ghcr.io/mi-org/paas --set image.tag=0.1.0 \
+helm install paas oci://ghcr.io/benjaminespinozafk/charts/paas --version 0.1.0 \
+  -n paas-system --create-namespace \
   --set platform.baseDomain=apps.ejemplo.com \
   --set api.ingress.enabled=true --set api.ingress.host=panel.ejemplo.com
 ```
+
+Si prefieres usar tu propia imagen, constrúyela con el `Dockerfile` de la raíz del proyecto, publícala en tu registry e indícala con `--set image.repository=… --set image.tag=…`.
 
 Al terminar, Helm muestra cómo entrar al panel. La primera persona que entra crea la cuenta de administrador, así que conviene hacerlo apenas termine la instalación.
 
